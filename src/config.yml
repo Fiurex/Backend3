@@ -1,0 +1,27 @@
+config:
+  target: "http://localhost:8080" 
+  phases:
+    - duration: 30    
+      arrivalRate: 5  
+  defaults:
+    headers:
+      Content-Type: application/json
+
+scenarios:
+  - name: "Test mockingpets"
+    flow:
+      - get:
+          url: "/api/mocks/mockingpets"
+          capture:
+            - json: "$[0].name"
+              as: "firstPetName"
+      - log: "Primer pet recibido: {{ firstPetName }}"
+
+  - name: "Test mockingusers"
+    flow:
+      - get:
+          url: "/api/mocks/mockingusers?count=5"
+          capture:
+            - json: "$[0].firstName"
+              as: "firstUserName"
+      - log: "Primer usuario recibido: {{ firstUserName }}"
