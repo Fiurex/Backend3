@@ -33,3 +33,9 @@ export const generatePets = (num) => {
     }
     return pets;
 };
+
+export const saveGeneratedPets = async (num) => {
+    const pets = generatePets(num);
+    const insertedPets = await PetModel.insertMany(pets);
+    return insertedPets;
+};

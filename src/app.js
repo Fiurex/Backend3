@@ -9,33 +9,78 @@ import sessionsRouter from './routes/sessions.router.js';
 import mocksRouter from './routes/mocks.router.js';
 
 const app = express();
-const PORT = process.env.PORT||8080;
-const connection = mongoose.connect(`mongodb://localhost:27017/db_example?directConnection=true`)
+const PORT = process.env.PORT || 8080;
 
+// Middleware
 app.use(express.json());
 app.use(cookieParser());
 
-app.use('/api/users',usersRouter);
-app.use('/api/pets',petsRouter);
-app.use('/api/adoptions',adoptionsRouter);
-app.use('/api/sessions',sessionsRouter);
+// Swagger
+import swaggerUi from "swagger-ui-express"
+import swaggerJSDoc from 'swagger-jsdoc';
+
+const swaggerOptions= {
+    definition:{
+        openapi:"3.0.0",
+        info: {
+            title:"Api Adoptme",
+            version: "1.0.0",
+            description: "API-REST Adoptme"
+        },
+        servers:[
+            { url: "http://localhost:3000", description: "Desarrollo" },
+            { url: "http://localhost:8080", description: "Producción" }
+        ]
+    },
+    apis:["./src/docs/*.yaml"],
+}
+
+const swaggerDocs = swaggerJSDoc(swaggerOptions);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
+// Rutas
+app.use('/api/users', usersRouter);
+app.use('/api/pets', petsRouter);
+app.use('/api/adoptions', adoptionsRouter);
+app.use('/api/sessions', sessionsRouter);
 app.use("/api/mocks", mocksRouter);
 
-app.get('/', (req, res) => {
-    const style = `
+app.get("/", (req, res) => {
+  const styles = `
         <style>
-            body { font-family: Arial, sans-serif; }
-            h1 { color: #333; }
-            p { color: #555; }
+            body {
+                font-family: Arial, sans-serif;
+                text-align: center;
+                margin-top: 50px;
+            }
+            button {
+                padding: 10px 20px;
+                font-size: 16px;
+                cursor: pointer;
+            }
         </style>
     `;
-    const content = `
-        <h1>Welcome to the AdoptMe API</h1>
-        <p>Use the endpoints to manage users, pets, adoptions, and sessions.</p>
+  const html = `
+    <DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>API ABM Users</title>
+    </head>
+    <body>
+        ${styles}
+        <h1>Bienvenido a la API ABM Users</h1>
+        <button onclick="window.location.href='/api-docs'">Ver Documentación API</button>
+    </body>
+    </html>
     `;
-    res.send(`${style}${content}`);
+  res.status(200).send(html);
 });
 
-app.listen(PORT,()=>{
-    console.log(`Server is running on port http://localhost:${PORT}`);
-});
+export const server = app.listen(PORT, () =>
+  console.log(`Listening on http://localhost:${PORT}`)
+);
+
+//* Para correr los supertests, exportamos la app sin escuchar el puerto
+export default app;
